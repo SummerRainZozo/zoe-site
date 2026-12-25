@@ -1,0 +1,27 @@
+{
+  "name": "zoe-gong-website",
+  "version": "0.1.0",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build && cp dist/index.html dist/404.html",
+    "preview": "vite preview",
+    "preview:file": "npm run build && node scripts/inline-preview.mjs",
+    "test": "node --experimental-strip-types scripts/test-geometry.mjs"
+  },
+  "type": "module",
+  "dependencies": {
+    "@fontsource/belleza": "^5.3.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@types/three": "^0.188.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
+  },
+  "private": true
+}

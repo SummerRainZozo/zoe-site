@@ -1,0 +1,182 @@
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import type { Project } from './content';
+import OrigamiCanvas from './OrigamiCanvas';
+
+type Rect = { left: number; top: number; width: number; height: number };
+
+const label = (p: Project) => !p.category || p.type === p.category ? p.type : `${p.category} · ${p.type}`;
+const prefersReduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const toStyle = (r: Rect) => ({ left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px` });
+const EASING = 'cubic-bezier(.7, 0, .2, 1)';
+
+// The open card takes two thirds of the viewport in each direction; small screens get nearly all of it.
+function openRect(): Rect {
+  const w = window.innerWidth, h = window.innerHeight, small = w < 760;
+  const width = small ? w - 24 : w * 2 / 3, height = small ? h - 32 : h * 2 / 3;
+  return { left: (w - width) / 2, top: (h - height) / 2, width, height };
+}
+
+function Arrow() {
+  return <svg className="arrow" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+    <path d="M5 19 19 5M8 5h11v11" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round"/>
+  </svg>;
+}
+
+// A record spinning slowly behind the music taste section.
+function Vinyl() {
+  return <svg className="vinyl" viewBox="0 0 200 200" aria-hidden="true">
+    <circle cx="100" cy="100" r="98" fill="#2a2e33" />
+    {[90, 82, 74, 66, 58, 50].map(r => <circle key={r} cx="100" cy="100" r={r} fill="none" stroke="#4a5058" strokeWidth=".6" />)}
+    <path d="M100 8 A92 92 0 0 1 180 54" fill="none" stroke="rgba(255,255,255,.18)" strokeWidth="5" strokeLinecap="round" />
+    <circle cx="100" cy="100" r="30" fill="#b08a3e" />
+    <circle cx="100" cy="100" r="22" fill="none" stroke="#8e6e2c" strokeWidth=".8" />
+    <circle cx="100" cy="100" r="3" fill="#eeedea" />
+  </svg>;
+}
+
+// A screenshot placed in the story, after the paragraph or highlight named by its `after`.
+function Figures({ project, at }: { project: Project; at: string }) {
+  return <>{project.images?.filter(image => image.after === at).map(image => <figure className="story-figure" key={image.src}>
+    <a href={image.src} target="_blank" rel="noreferrer"><img src={image.src} alt={`${project.name}: ${image.caption}`} loading="lazy" /></a>
+    <figcaption>{image.caption}</figcaption>
+  </figure>)}</>;
+}
+
+// Types the hook out once the card is open (about 9s), holds it for a moment,
+// and only then lets the rest of the card in.
+const TYPE_DELAY = 34, HOLD_AFTER_TYPING = 1500;
+function useTyping(texts: string[] | undefined, active: boolean) {
+  const total = texts ? texts.join('').length : 0;
+  const instant = !texts || prefersReduced();
+  const [count, setCount] = useState(instant ? Infinity : 0);
+  const [revealed, setRevealed] = useState(instant);
+  useEffect(() => {
+    if (!active || !texts || revealed) return;
+    if (count >= total) {
+      const id = window.setTimeout(() => setRevealed(true), HOLD_AFTER_TYPING);
+      return () => window.clearTimeout(id);
+    }
+    const delay = count === 0 ? 700 : count === texts[0].length ? 500 : TYPE_DELAY;
+    const id = window.setTimeout(() => setCount(c => c + 1), delay);
+    return () => window.clearTimeout(id);
+  }, [active, count, texts, total, revealed]);
+  return { count, typed: count >= total, done: revealed, finish: () => { setCount(Infinity); setRevealed(true); } };
+}
+
+function Typed({ text, shown, caret }: { text: string; shown: number; caret: boolean }) {
+  const n = Math.max(0, Math.min(text.length, shown));
+  return <>
+    <span className="visually-hidden">{text}</span>
+    <span aria-hidden="true">{text.slice(0, n)}{caret && <span className="typing-caret" />}<span className="typing-rest">{text.slice(n)}</span></span>
+  </>;
+}
+
+function ExpandedProject({ project, origin, onClosed }: { project: Project; origin: HTMLElement; onClosed: () => void }) {
+  const card = useRef<HTMLDivElement>(null);
+  const closeButton = useRef<HTMLButtonElement>(null);
+  const closing = useRef(false);
+  const [open, setOpen] = useState(false);
+  const typing = useTyping(project.hook, open);
+
+  const close = () => {
+    const node = card.current;
+    if (!node || closing.current) return;
+    closing.current = true;
+    setOpen(false);
+    const animation = node.animate([toStyle(node.getBoundingClientRect()), toStyle(origin.getBoundingClientRect())], { duration: prefersReduced() ? 0 : 640, delay: prefersReduced() ? 0 : 160, easing: EASING, fill: 'forwards' });
+    animation.onfinish = () => { origin.focus(); onClosed(); };
+  };
+
+  useLayoutEffect(() => {
+    const node = card.current;
+    if (!node) return;
+    const to = openRect();
+    Object.assign(node.style, toStyle(to));
+    const animation = node.animate([toStyle(origin.getBoundingClientRect()), toStyle(to)], { duration: prefersReduced() ? 0 : 720, easing: EASING });
+    animation.onfinish = () => closeButton.current?.focus({ preventScroll: true });
+    const frame = requestAnimationFrame(() => setOpen(true));
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onResize = () => { if (!closing.current) Object.assign(node.style, toStyle(openRect())); };
+    window.addEventListener('resize', onResize);
+    return () => { cancelAnimationFrame(frame); document.body.style.overflow = overflow; window.removeEventListener('resize', onResize); };
+  }, [origin]);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') close(); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  });
+
+  const titleId = `project-${project.origami}`;
+  return <>
+    <div className={open ? 'expanded-backdrop is-open' : 'expanded-backdrop'} onClick={close} />
+    <div className={`expanded-card${open ? ' is-open' : ''}`} ref={card} role="dialog" aria-modal="true" aria-labelledby={titleId}>
+      <OrigamiCanvas className="expanded-origami" name={project.origami} unfolded={open} />
+      <button className="expanded-close" ref={closeButton} onClick={close} aria-label={`Close ${project.name}`}>
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round"/></svg>
+      </button>
+      <div className="expanded-content">
+        <div className="expanded-text">
+          <span className="expanded-meta">{label(project)}</span>
+          <h2 id={titleId}>{project.name}</h2>
+          {project.facts && <p className="expanded-facts">{project.facts}</p>}
+          {project.hook && <div className="expanded-hook" onClick={typing.finish}>
+            <p className="expanded-hook-question"><Typed text={project.hook[0]} shown={typing.count} caret={!typing.typed && typing.count <= project.hook[0].length} /></p>
+            <p><Typed text={project.hook[1]} shown={typing.count - project.hook[0].length} caret={!typing.typed && typing.count > project.hook[0].length} /></p>
+            {!typing.done && <button className="typing-skip" onClick={typing.finish}>Skip</button>}
+          </div>}
+          {typing.done && <div className={project.hook ? 'expanded-rest is-revealed' : 'expanded-rest'}>
+          {[project.summary ?? project.description].flat().map(paragraph => <p className="expanded-summary" key={paragraph}>{paragraph}</p>)}
+          <Figures project={project} at="summary" />
+          {project.musicTaste && <section className="music-taste" aria-labelledby="music-taste-title">
+            <Vinyl />
+            <h3 id="music-taste-title">Zoe’s music taste</h3>
+            <dl>
+              <div><dt>Favourite genres</dt><dd>{project.musicTaste.genres.join(' · ')}</dd></div>
+              <div><dt>Favourite band</dt><dd>{project.musicTaste.band}</dd></div>
+            </dl>
+          </section>}
+          {project.highlights && <>
+            <h3>{project.highlightsTitle}</h3>
+            <div className="expanded-highlights">{project.highlights.map(item => <div key={item.title}>
+              <div className="highlight"><h4>{item.title}</h4><p>{item.text}</p></div>
+              <Figures project={project} at={item.title} />
+            </div>)}</div>
+          </>}
+          {project.note && <p className="expanded-note">{project.note}</p>}
+          <Figures project={project} at="note" />
+          {project.url && <div className="expanded-link-row">
+            <a className="expanded-link" href={project.url} target="_blank" rel="noreferrer">{project.linkLabel ?? 'Visit'} <Arrow /></a>
+            {project.linkNote && <p>{project.linkNote}</p>}
+          </div>}
+          </div>}
+        </div>
+      </div>
+    </div>
+  </>;
+}
+
+// Cards with an origami each; a click unfolds the card into a larger one with the details.
+export default function OrigamiGallery({ items }: { items: Project[] }) {
+  const [hovered, setHovered] = useState<string | null>(null);
+  const [active, setActive] = useState<{ project: Project; origin: HTMLElement } | null>(null);
+
+  return <>
+    <div className={`origami-grid${items.length === 3 ? ' origami-grid-three' : ''}`}>{items.map(project => <button key={project.name} className="origami-card"
+      data-active={active?.project === project || undefined}
+      onPointerEnter={() => setHovered(project.name)} onPointerLeave={() => setHovered(null)}
+      onFocus={() => setHovered(project.name)} onBlur={() => setHovered(null)}
+      onClick={e => setActive({ project, origin: e.currentTarget })}
+      aria-haspopup="dialog">
+      <OrigamiCanvas className="origami-card-canvas" name={project.origami} hovered={hovered === project.name} />
+      <span className="origami-card-text">
+        <span className="origami-card-meta">{label(project)}</span>
+        <span className="origami-card-title">{project.name}</span>
+        <span className="origami-card-description">{project.description}</span>
+        <span className="origami-card-cue">Unfold</span>
+      </span>
+    </button>)}</div>
+    {active && <ExpandedProject project={active.project} origin={active.origin} onClosed={() => setActive(null)} />}
+  </>;
+}
