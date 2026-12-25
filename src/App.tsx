@@ -4,6 +4,7 @@ import BackgroundField from './BackgroundField';
 import OrigamiGallery from './OrigamiGallery';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { clamp } from './geometry';
+import { siteUrl, pagePath } from './paths';
 
 type SectionId = typeof sections[number]['id'];
 
@@ -42,7 +43,7 @@ function Details({ id }: { id: SectionId }) {
             <div><dt>Lofer</dt><dd>Founded a health tech wearable startup for more accessible care at home</dd></div>
             <div><dt>Physical AI</dt><dd>Third place at a hackathon sponsored by ElevenLabs, microAGI and NEA</dd></div>
           </dl>
-          <a className="fact-link" href="/work">See selected work <Arrow /></a>
+          <a className="fact-link" href={siteUrl('/work')}>See selected work <Arrow /></a>
         </article>
       </div>;
     case 'work':
@@ -141,7 +142,7 @@ function HeroVisual() {
 }
 
 export default function App() {
-  const page = window.location.pathname.replace(/\/$/, '').slice(1);
+  const page = pagePath();
   const currentPage = sections.find(s => s.id === page && s.id !== 'about');
 
   return <>
@@ -149,14 +150,14 @@ export default function App() {
     <BackgroundField />
     <div className="site">
       <header className="site-header">
-        <a className="masthead" href="/" aria-label="Zoe Gong home">{profile.name}</a>
+        <a className="masthead" href={siteUrl('/')} aria-label="Zoe Gong home">{profile.name}</a>
         <nav aria-label="Main navigation">
-          {sections.map(s => <a key={s.id} href={s.id === 'about' ? '/#about' : '/'+s.id} aria-current={currentPage?.id === s.id ? 'page' : undefined}>{s.id === 'work' ? 'Work' : s.id === 'life' ? 'Life' : s.title}</a>)}
+          {sections.map(s => <a key={s.id} href={siteUrl(s.id === 'about' ? '/#about' : '/'+s.id)} aria-current={currentPage?.id === s.id ? 'page' : undefined}>{s.id === 'work' ? 'Work' : s.id === 'life' ? 'Life' : s.title}</a>)}
         </nav>
       </header>
       <main id="main">
         {currentPage ? <section className="work-page" aria-labelledby="page-title">
-          <a className="back-link" href="/">← Back to home</a>
+          <a className="back-link" href={siteUrl('/')}>← Back to home</a>
           <h1 id="page-title">{currentPage.title}</h1>
           <p className="work-intro">{currentPage.description}</p>
           <Details id={currentPage.id} />
@@ -183,7 +184,7 @@ export default function App() {
       <footer>
         <span>{profile.location}</span>
         <div className="footer-links">
-          <a href="/zoe-gong-resume.pdf" target="_blank" rel="noreferrer">Résumé <Arrow/></a>
+          <a href={siteUrl('/zoe-gong-resume.pdf')} target="_blank" rel="noreferrer">Résumé <Arrow/></a>
           <a href={profile.linkedin} target="_blank" rel="noreferrer">LinkedIn <Arrow/></a>
           <a href={profile.github} target="_blank" rel="noreferrer">GitHub <Arrow/></a>
         </div>

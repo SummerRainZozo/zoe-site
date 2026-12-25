@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { Project } from './content';
 import OrigamiCanvas from './OrigamiCanvas';
+import { siteUrl } from './paths';
 
 type Rect = { left: number; top: number; width: number; height: number };
 
@@ -37,7 +38,7 @@ function Vinyl() {
 // A screenshot placed in the story, after the paragraph or highlight named by its `after`.
 function Figures({ project, at }: { project: Project; at: string }) {
   return <>{project.images?.filter(image => image.after === at).map(image => <figure className="story-figure" key={image.src}>
-    <a href={image.src} target="_blank" rel="noreferrer"><img src={image.src} alt={`${project.name}: ${image.caption}`} loading="lazy" /></a>
+    <a href={siteUrl(image.src)} target="_blank" rel="noreferrer"><img src={siteUrl(image.src)} alt={`${project.name}: ${image.caption}`} loading="lazy" /></a>
     <figcaption>{image.caption}</figcaption>
   </figure>)}</>;
 }

@@ -26,12 +26,9 @@ Open the localhost URL printed by Vite. To test the production build, run `npm r
 Optima is the preferred local typeface; Belleza (SIL OFL, via Fontsource) is bundled as a close fallback. Visitors with reduced motion see static versions of every animation.
 
 ## Publish with GitHub Pages
-The site is built to be served from the root of a domain, such as the `<username>.github.io` user site or a custom domain. `npm run build` also writes `404.html`, so `/work` and `/life` load when opened directly.
+The site is live at https://summerrainzozo.github.io/zoe-site/. It is built for that `/zoe-site/` path (`base` in `vite.config.ts`); paths in the code are written from the site root and go through `siteUrl` in `src/paths.ts`. For a custom domain at its root, change `base` to `'/'`. `npm run build` also writes `404.html`, so `/work` and `/life` load when opened directly.
 
-1. In the repository, go to **Settings → Pages** and select **GitHub Actions** as the source.
-2. Go to **Actions → Deploy personal website → Run workflow**.
-
-The workflow is manual: pushing alone doesn't redeploy. It can be switched to run on pushes to `main` later.
+To publish changes, push to `main`, then go to **Actions → Deploy personal website → Run workflow**. The workflow is manual: pushing alone doesn't redeploy.
 
 ## Portable preview
 `npm run preview:file` produces a single self-contained HTML file that opens offline. `npm test` verifies the sculpture geometry and transition continuity.
