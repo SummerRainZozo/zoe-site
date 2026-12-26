@@ -172,6 +172,7 @@ export default function App() {
         </section> : <>
         <section className="hero" aria-labelledby="name">
           <div className="hero-copy">
+            <img className="avatar" src={siteUrl('/profile.jpg')} alt="Portrait of Zoe Gong" width="104" height="104" />
             <h1 id="name">{profile.name}</h1>
             <p className="descriptor">{profile.descriptor}</p>
             <div className="intro"><p>{profile.bio}</p></div>

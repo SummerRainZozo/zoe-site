@@ -120,7 +120,6 @@ export const life: Project[] = [
       'Tennis, skiing, hiking and triathlon are some of my favourite pursuits, and tennis and piano remain my two favourite ways to unwind.',
       'Tennis, in particular, has taught me how to overcome setbacks, think strategically and hold my ground with confidence, whether facing a strong opponent or a challenging argument.',
     ],
-    images: [{ src: '/life/tennis.jpg', caption: 'On my way to tennis', after: 'summary' }],
   },
   {
     name: 'Coffee', type: 'Barista · Bean collector', origami: 'coffee',

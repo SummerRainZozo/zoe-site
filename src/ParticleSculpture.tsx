@@ -129,7 +129,7 @@ export default function ParticleSculpture({clock}:{clock?:{current:number|null}}
       if(destroyed)return;
       const delta=Math.min((now-last)/1000,.05);last=now;
       const introTime=clock?.current ?? null;
-      if(introTime===null&&!introEnded){introEnded=true;setIntroOver(true);}
+      if(introTime===null&&!introEnded){introEnded=true;setIntroOver(true);elapsed=Math.max(elapsed,INTRO_DURATION);}
       if(jump.current&&introTime===null){
         const current=Math.floor((((elapsed-INTRO_DURATION)%CYCLE)+CYCLE)%CYCLE/PERIOD);
         elapsed=INTRO_DURATION+((current+jump.current+SHAPES.length)%SHAPES.length)*PERIOD;
