@@ -104,7 +104,8 @@ export default function ParticleSculpture({clock}:{clock?:{current:number|null}}
     });
     const lines=new THREE.LineSegments(lineGeo,lineMaterial); lines.frustumCulled=false;
     group.add(lines);
-    let elapsed=0, last=performance.now(), raf=0, destroyed=false;
+    // Without an intro to drive it, start straight at the shape cycle.
+    let elapsed=clock&&clock.current===null?INTRO_DURATION:0, last=performance.now(), raf=0, destroyed=false;
     let rendered=false, introEnded=false, shownShape=0;
     const resize=()=>{
       const w=node.clientWidth,h=node.clientHeight;

@@ -68,6 +68,14 @@ function Goal() {
   </p>)}</div>;
 }
 
+// The intro plays on a fresh visit or a refresh, not when arriving from another page of the site.
+function arrivedFromSite() {
+  const navigation = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
+  if (navigation?.type === 'reload') return false;
+  if (navigation?.type === 'back_forward') return true;
+  try { return new URL(document.referrer).origin === window.location.origin; } catch { return false; }
+}
+
 // The intro plays on one timeline shared by the sculpture, its move to the side and the veil.
 const INTRO_LENGTH = 7.4, INTRO_SPEED = 1.4, VEIL_FADE_START = .78;
 
@@ -75,7 +83,7 @@ function HeroVisual() {
   const visual = useRef<HTMLDivElement>(null);
   const veil = useRef<HTMLDivElement>(null);
   const timeline = useRef<HTMLDivElement>(null);
-  const clock = useRef<number | null>(window.matchMedia('(prefers-reduced-motion: reduce)').matches ? null : 0);
+  const clock = useRef<number | null>(window.matchMedia('(prefers-reduced-motion: reduce)').matches || arrivedFromSite() ? null : 0);
   const scrubbing = useRef(false);
   const seek = useRef((_time: number) => {});
   const [introDone, setIntroDone] = useState(clock.current === null);
@@ -167,7 +175,7 @@ export default function App() {
             <h1 id="name">{profile.name}</h1>
             <p className="descriptor">{profile.descriptor}</p>
             <div className="intro"><p>{profile.bio}</p></div>
-            <a className="intro-link" href="#about">More about me <Arrow /></a>
+            <a className="intro-link" href="#goal">More about me <Arrow /></a>
           </div>
           <HeroVisual />
         </section>
