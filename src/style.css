@@ -243,8 +243,8 @@ footer a:hover { text-decoration:underline; }
 .fact-link .arrow { width:14px; height:14px; }
 .fact-link:hover .arrow { transform:translate(2px,-2px); }
 .story-figure { margin:18px 0 26px; }
-.story-figure a { display:block; border:1px solid var(--line); background:#fff; overflow:hidden; }
-.story-figure img { display:block; width:100%; height:auto; transition:transform 600ms cubic-bezier(.2,.7,.2,1); }
+.story-figure a { display:inline-block; max-width:100%; border:1px solid var(--line); background:#fff; overflow:hidden; vertical-align:top; }
+.story-figure img { display:block; max-width:100%; max-height:520px; width:auto; height:auto; transition:transform 600ms cubic-bezier(.2,.7,.2,1); }
 .story-figure a:hover img { transform:scale(1.015); }
 .story-figure figcaption { font-size:14px; color:var(--slate); margin-top:10px; }
 .visually-hidden { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
