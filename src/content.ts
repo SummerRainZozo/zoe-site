@@ -15,7 +15,7 @@ export const profile = {
 
 // The About section, told in order.
 export const journey = [
-  { stage: 'Hong Kong', title: 'Co-founded Sparkling', text: 'Oversaw the entire operation of a teenage entrepreneurship organisation, then built its Hong Kong branch from scratch and raised about £20,000 for its competition.' },
+  { stage: 'Hong Kong', title: 'Co-founded Sparkling', text: 'Oversaw the entire operation of a teenage entrepreneurship organisation, then built its Hong Kong branch from scratch and raised about £20,000 for a competition to select and fund the most promising ideas.' },
   { stage: 'University College London', title: 'Philosophy and Mathematics', text: 'First Class Honours and the Dean’s List, specialising in modal logic, large language models and algebra.' },
   { stage: 'Goldman Sachs, London', title: 'Private equity', text: 'Underwriting and investing in businesses, with exposure to technology, industrials and healthcare. Beyond the usual junior remit, I also support my deal lead on deal-term negotiations and legal matters.' },
   { stage: 'Now', title: 'Building in AI', text: 'Founding Lofer, a health tech wearable, and placing third at the Physical AI Hack with Bench Buddy, sponsored by ElevenLabs, microAGI and NEA.' },
