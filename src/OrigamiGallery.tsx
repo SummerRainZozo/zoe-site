@@ -5,7 +5,6 @@ import { siteUrl } from './paths';
 
 type Rect = { left: number; top: number; width: number; height: number };
 
-const label = (p: Project) => !p.category || p.type === p.category ? p.type : `${p.category} · ${p.type}`;
 const prefersReduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const toStyle = (r: Rect) => ({ left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px` });
 const EASING = 'cubic-bezier(.7, 0, .2, 1)';
@@ -119,7 +118,6 @@ function ExpandedProject({ project, origin, onClosed }: { project: Project; orig
       </button>
       <div className="expanded-content">
         <div className="expanded-text">
-          <span className="expanded-meta">{label(project)}</span>
           <h2 id={titleId}>{project.name}</h2>
           {project.facts && <p className="expanded-facts">{project.facts}</p>}
           {project.hook && <div className="expanded-hook" onClick={typing.finish}>
@@ -163,16 +161,26 @@ export default function OrigamiGallery({ items }: { items: Project[] }) {
   const [hovered, setHovered] = useState<string | null>(null);
   const [active, setActive] = useState<{ project: Project; origin: HTMLElement } | null>(null);
 
+  // A link like /work?open=lofer opens that card once the page is ready.
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const project = items.find(item => item.origami === params.get('open'));
+    const origin = project && document.querySelector<HTMLElement>(`[data-origami="${project.origami}"]`);
+    if (!project || !origin) return;
+    history.replaceState(null, '', window.location.pathname);
+    const frame = requestAnimationFrame(() => setActive({ project, origin }));
+    return () => cancelAnimationFrame(frame);
+  }, [items]);
+
   return <>
     <div className={`origami-grid${items.length === 3 ? ' origami-grid-three' : ''}`}>{items.map(project => <button key={project.name} className="origami-card"
-      data-active={active?.project === project || undefined}
+      data-active={active?.project === project || undefined} data-origami={project.origami}
       onPointerEnter={() => setHovered(project.name)} onPointerLeave={() => setHovered(null)}
       onFocus={() => setHovered(project.name)} onBlur={() => setHovered(null)}
       onClick={e => setActive({ project, origin: e.currentTarget })}
       aria-haspopup="dialog">
       <OrigamiCanvas className="origami-card-canvas" name={project.origami} hovered={hovered === project.name} />
       <span className="origami-card-text">
-        <span className="origami-card-meta">{label(project)}</span>
         <span className="origami-card-title">{project.name}</span>
         <span className="origami-card-description">{project.description}</span>
         <span className="origami-card-cue">Unfold</span>
@@ -180,4 +188,18 @@ export default function OrigamiGallery({ items }: { items: Project[] }) {
     </button>)}</div>
     {active && <ExpandedProject project={active.project} origin={active.origin} onClosed={() => setActive(null)} />}
   </>;
+}
+
+// A compact row of origamis for the home page; each one links to its card on the full page.
+export function OrigamiLinks({ items, page }: { items: Project[]; page: string }) {
+  const [hovered, setHovered] = useState<string | null>(null);
+  return <ul className="origami-links">{items.map(item => <li key={item.name}>
+    <a href={siteUrl(`${page}?open=${item.origami}`)}
+      onPointerEnter={() => setHovered(item.name)} onPointerLeave={() => setHovered(null)}
+      onFocus={() => setHovered(item.name)} onBlur={() => setHovered(null)}>
+      <OrigamiCanvas className="origami-link-canvas" name={item.origami} hovered={hovered === item.name} />
+      <span className="origami-link-name">{item.name}</span>
+      <span className="origami-link-type">{item.type}</span>
+    </a>
+  </li>)}</ul>;
 }

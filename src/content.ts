@@ -2,18 +2,28 @@ import type { OrigamiName } from './origami';
 // The copy on the landing page is a draft for Zoe's review before public launch.
 export const profile = {
   name: 'Zoe Gong',
-  descriptor: 'Builder. Investor. Curious mind.',
-  bio: 'I grew up in Hong Kong, where I co-founded my first venture as a teenager, and came to London to study philosophy and mathematics at UCL. I work in private equity at Goldman Sachs, and outside of it - I am a builder, on my own startup idea or hackathon projects in physical AI. When I step away from the screen, you’ll usually find me at the piano, on a tennis court or in a cafe.',
+  descriptor: 'Private equity investor and AI builder, based in London.',
+  bio: 'I grew up in Hong Kong, where I co-founded my first venture as a teenager, and came to London to study philosophy and mathematics at UCL. Today I work in private equity at Goldman Sachs, and outside of it, I’m a builder: on my own startup and on hackathon projects in physical AI.',
   // Phrases wrapped in ** are highlighted on the page.
-  goal: ['I’m drawn to **steep learning curves** and being close to the **frontier of AI**, where my understanding of the world is constantly challenged and renewed. Studying philosophy and maths taught me to **see the bigger picture**, reason from **general principles** and work through their **practical implications**.', 'I enjoy taking an idea from its **earliest stages**, bringing **gifted minds** together around a **shared vision** and **taking responsibility** for what it becomes. At the moment, I’m particularly curious about **AI infrastructure and economics**, from inference and compute efficiency to token usage and pricing optimisation.'],
+  goal: ['I’m drawn to **steep learning curves** and being close to the **frontier of AI**, where my understanding of the world is constantly challenged and renewed. Studying philosophy and maths taught me to **see the bigger picture**, reason from general principles and work through their practical implications.', 'I enjoy taking an idea from its earliest stages, bringing gifted minds together around a **shared vision** and taking responsibility for what it becomes. At the moment, I’m particularly curious about **AI infrastructure and economics**, from inference and compute efficiency to token usage and pricing optimisation.'],
   location: 'London, United Kingdom',
   github: 'https://github.com/SummerRainZozo',
   linkedin: 'https://www.linkedin.com/in/zoe-gong-28a278230/',
+  // Add an address here to show an email link in Get in touch, e.g. email: 'name@example.com'.
+  email: undefined as string | undefined,
 };
+
+// The About section, told in order.
+export const journey = [
+  { stage: 'Hong Kong', title: 'Co-founded Sparkling', text: 'Built the Hong Kong branch of a teenage entrepreneurship initiative and raised about £20,000 for its competition.' },
+  { stage: 'University College London', title: 'Philosophy and Mathematics', text: 'First Class Honours and the Dean’s List, with formal logic, machine learning and algebra.' },
+  { stage: 'Goldman Sachs, London', title: 'Private equity', text: 'Underwriting, financial modelling, deal negotiations and legal matters across software, industrial technology and healthcare.' },
+  { stage: 'Now', title: 'Building in AI', text: 'Founding Lofer, a health tech wearable, and placing third at the Physical AI Hack with Bench Buddy, sponsored by ElevenLabs, microAGI and NEA.' },
+];
 export const sections = [
   { id: 'about', title: 'About', description: 'Background, motivations and ethos.' },
   { id: 'work', title: 'Selected work', description: 'Projects, ventures and experiments.' },
-  { id: 'life', title: 'Life beyond work', description: 'Interests, curiosities and things I love.' },
+  { id: 'life', title: 'Life beyond work', description: 'When I step away from the screen, you’ll usually find me at the piano, on a tennis court or in a café.' },
 ] as const;
 export type Project = {
   name: string; category?: string; type: string; description: string; origami: OrigamiName;
@@ -81,7 +91,7 @@ export const projects: Project[] = [
     name: 'Vibe Trading', category: 'Personal projects', type: 'Markets & software', origami: 'vibeTrading',
     description: 'A personal project exploring market data, investment research workflows and paper-trading strategies.',
     facts: 'Personal project · Next.js on Vercel · Alpaca paper trading',
-    summary: 'The toolbox that gathers the most crucial functionalities of trading in the simpliest way. A trading workspace that puts research, strategy testing and orders in one place. Going from an idea to a tested, carefully placed trade no longer means juggling a broker, a charting site and a financial data site.',
+    summary: 'The toolbox that gathers the most crucial functionalities of trading in the simplest way. A trading workspace that puts research, strategy testing and orders in one place. Going from an idea to a tested, carefully placed trade no longer means juggling a broker, a charting site and a financial data site.',
     highlightsTitle: 'What you can do',
     highlights: [
       { title: 'Overview', text: 'See portfolio P&L, equity and buying power, positions and a watchlist with 30- and 90-day ranges and volatility. Search any ticker or company by name.' },
@@ -105,7 +115,7 @@ export const projects: Project[] = [
 
 export const life: Project[] = [
   {
-    name: 'Music & Improvisation', type: 'Piano · Jazz · Composition', origami: 'music',
+    name: 'Music & Improvisation', type: 'Piano · Jazz · Composition', facts: 'Piano · Jazz · Composition', origami: 'music',
     description: 'Classical piano, self-taught jazz, guitar and clarinet, and composing since I was 14.',
     summary: [
       'I grew up playing classical piano and passed ABRSM Grade 8 with distinction at the age of 11. I have been composing since I was 14, taught myself jazz at 18, and along the way picked up guitar and clarinet on my own.',
@@ -114,7 +124,7 @@ export const life: Project[] = [
     musicTaste: { genres: ['R&B / Retro Soul', 'Jazz', 'Funk'], band: 'Snarky Puppy' },
   },
   {
-    name: 'Sports', type: 'Tennis · Skiing · Hiking · Triathlon', origami: 'sports',
+    name: 'Sports', type: 'Tennis · Skiing · Hiking · Triathlon', facts: 'Tennis · Skiing · Hiking · Triathlon', origami: 'sports',
     description: 'Tennis, skiing, hiking and triathlon, and what they teach me.',
     summary: [
       'Tennis, skiing, hiking and triathlon are some of my favourite pursuits, and tennis and piano remain my two favourite ways to unwind.',
@@ -122,7 +132,7 @@ export const life: Project[] = [
     ],
   },
   {
-    name: 'Coffee', type: 'Barista · Bean collector', origami: 'coffee',
+    name: 'Coffee', type: 'Barista · Bean collector', facts: 'Barista · Bean collector', origami: 'coffee',
     description: 'A barista collecting beans from around the world, over 50 varieties so far.',
     summary: [
       'I’m a barista myself and love discovering and collecting coffee beans from around the world, having tried over 50 varieties so far.',

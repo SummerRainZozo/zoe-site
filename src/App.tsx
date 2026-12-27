@@ -1,7 +1,7 @@
-import { profile, sections, projects, life } from './content';
+import { profile, sections, projects, life, journey } from './content';
 import ParticleSculpture from './ParticleSculpture';
 import BackgroundField from './BackgroundField';
-import OrigamiGallery from './OrigamiGallery';
+import OrigamiGallery, { OrigamiLinks } from './OrigamiGallery';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { clamp } from './geometry';
 import { siteUrl, pagePath } from './paths';
@@ -17,35 +17,10 @@ function Arrow({ expanded = false }: { expanded?: boolean }) {
 function Details({ id }: { id: SectionId }) {
   switch (id) {
     case 'about':
-      return <div className="about-cards">
-        <article className="fact-card">
-          <span className="fact-label">Experience</span>
-          <h3>Goldman Sachs</h3>
-          <dl className="fact-list">
-            <div><dt>Role</dt><dd>Private equity · London</dd></div>
-            <div><dt>Sectors</dt><dd>Software, industrial technology and healthcare</dd></div>
-            <div><dt>Focus</dt><dd>Underwriting, financial modelling, deal negotiations and legal matters</dd></div>
-          </dl>
-        </article>
-        <article className="fact-card">
-          <span className="fact-label">Education</span>
-          <h3>University College London</h3>
-          <dl className="fact-list">
-            <div><dt>Degree</dt><dd>Philosophy and Mathematics</dd></div>
-            <div><dt>Honours</dt><dd>First Class Honours · Dean’s List</dd></div>
-            <div><dt>Studies</dt><dd>Formal logic, machine learning and algebra</dd></div>
-          </dl>
-        </article>
-        <article className="fact-card">
-          <span className="fact-label">Building</span>
-          <h3>Startups &amp; hackathons</h3>
-          <dl className="fact-list">
-            <div><dt>Lofer</dt><dd>Founded a health tech wearable startup for more accessible care at home</dd></div>
-            <div><dt>Physical AI</dt><dd>Third place at a hackathon sponsored by ElevenLabs, microAGI and NEA</dd></div>
-          </dl>
-          <a className="fact-link" href={siteUrl('/work')}>See selected work <Arrow /></a>
-        </article>
-      </div>;
+      return <ol className="journey">{journey.map(step => <li key={step.stage}>
+        <span className="journey-stage">{step.stage}</span>
+        <div><h3>{step.title}</h3><p>{step.text}</p></div>
+      </li>)}</ol>;
     case 'work':
       return <OrigamiGallery items={projects} />;
     case 'life':
@@ -176,17 +151,44 @@ export default function App() {
             <h1 id="name">{profile.name}</h1>
             <p className="descriptor">{profile.descriptor}</p>
             <div className="intro"><p>{profile.bio}</p></div>
-            <a className="intro-link" href="#goal">More about me <Arrow /></a>
+            <div className="hero-actions">
+              <a className="button" href={siteUrl('/work')}>See my work</a>
+              <a className="intro-link" href="#goal">More about me</a>
+            </div>
           </div>
           <HeroVisual />
         </section>
         <section className="about-section goal-section" id="goal" aria-labelledby="goal-title">
-          <h2 id="goal-title">What I want to achieve</h2>
+          <h2 id="goal-title">What drives me</h2>
           <Goal />
         </section>
         <section className="about-section" id="about" aria-labelledby="about-title">
           <h2 id="about-title">About</h2>
           <Details id="about" />
+        </section>
+        <section className="about-section" id="work" aria-labelledby="work-title">
+          <div className="section-head">
+            <h2 id="work-title">Selected work</h2>
+            <a className="intro-link" href={siteUrl('/work')}>See all work</a>
+          </div>
+          <OrigamiLinks items={projects} page="/work" />
+        </section>
+        <section className="about-section" id="life" aria-labelledby="life-title">
+          <div className="section-head">
+            <h2 id="life-title">Life beyond work</h2>
+            <a className="intro-link" href={siteUrl('/life')}>More on life</a>
+          </div>
+          <p className="section-lede">{sections.find(s => s.id === 'life')!.description}</p>
+          <OrigamiLinks items={life} page="/life" />
+        </section>
+        <section className="about-section contact" id="contact" aria-labelledby="contact-title">
+          <h2 id="contact-title">Get in touch</h2>
+          <p className="section-lede">The easiest way to reach me is a message on LinkedIn. My résumé has the full detail.</p>
+          <div className="hero-actions">
+            {profile.email && <a className="button" href={`mailto:${profile.email}`}>Email me</a>}
+            <a className={profile.email ? 'button button-quiet' : 'button'} href={profile.linkedin} target="_blank" rel="noreferrer">Message me on LinkedIn <Arrow /></a>
+            <a className="button button-quiet" href={siteUrl('/zoe-gong-resume.pdf')} target="_blank" rel="noreferrer">Open my résumé <Arrow /></a>
+          </div>
         </section>
         </>}
       </main>
