@@ -35,11 +35,39 @@ function Vinyl() {
 }
 
 // A screenshot placed in the story, after the paragraph or highlight named by its `after`.
-function Figures({ project, at }: { project: Project; at: string }) {
+type Image = NonNullable<Project['images']>[number];
+
+// A screenshot placed in the story, after the paragraph or highlight named by its `after`.
+// Clicking it opens the zoom view.
+function Figures({ project, at, onZoom }: { project: Project; at: string; onZoom: (image: Image) => void }) {
   return <>{project.images?.filter(image => image.after === at).map(image => <figure className="story-figure" key={image.src}>
-    <a href={siteUrl(image.src)} target="_blank" rel="noreferrer"><img src={siteUrl(image.src)} alt={`${project.name}: ${image.caption}`} loading="lazy" /></a>
+    <button className="story-figure-zoom" onClick={() => onZoom(image)} aria-label={`Zoom in: ${image.caption}`}>
+      <img src={siteUrl(image.src)} alt={`${project.name}: ${image.caption}`} loading="lazy" />
+    </button>
     <figcaption>{image.caption}</figcaption>
   </figure>)}</>;
+}
+
+// A screenshot shown over the card: fitted to the screen first, then at full size on click.
+function Zoom({ image, alt, onClose }: { image: Image; alt: string; onClose: () => void }) {
+  const [full, setFull] = useState(false);
+  const closeButton = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    closeButton.current?.focus({ preventScroll: true });
+    // Capture first, so Escape closes the zoom view and not the card underneath.
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.stopImmediatePropagation(); onClose(); } };
+    window.addEventListener('keydown', onKey, true);
+    return () => window.removeEventListener('keydown', onKey, true);
+  }, [onClose]);
+  return <div className={full ? 'zoom is-full' : 'zoom'} role="dialog" aria-modal="true" aria-label={image.caption} onClick={onClose}>
+    <button className="zoom-close" ref={closeButton} onClick={onClose} aria-label="Close zoom">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round"/></svg>
+    </button>
+    <div className="zoom-frame">
+      <img src={siteUrl(image.src)} alt={alt} onClick={e => { e.stopPropagation(); setFull(f => !f); }} />
+    </div>
+    <p className="zoom-caption">{image.caption} · {full ? 'Click the image to fit it to the screen' : 'Click the image to see it at full size'}</p>
+  </div>;
 }
 
 // Types the hook out once the card is open (about 9s), holds it for a moment,
@@ -76,6 +104,7 @@ function ExpandedProject({ project, origin, onClosed }: { project: Project; orig
   const closeButton = useRef<HTMLButtonElement>(null);
   const closing = useRef(false);
   const [open, setOpen] = useState(false);
+  const [zoomed, setZoomed] = useState<Image | null>(null);
   const typing = useTyping(project.hook, open);
 
   const close = () => {
@@ -127,7 +156,7 @@ function ExpandedProject({ project, origin, onClosed }: { project: Project; orig
           </div>}
           {typing.done && <div className={project.hook ? 'expanded-rest is-revealed' : 'expanded-rest'}>
           {[project.summary ?? project.description].flat().map(paragraph => <p className="expanded-summary" key={paragraph}>{paragraph}</p>)}
-          <Figures project={project} at="summary" />
+          <Figures project={project} at="summary" onZoom={setZoomed} />
           {project.musicTaste && <section className="music-taste" aria-labelledby="music-taste-title">
             <Vinyl />
             <h3 id="music-taste-title">Zoe’s music taste</h3>
@@ -140,11 +169,11 @@ function ExpandedProject({ project, origin, onClosed }: { project: Project; orig
             <h3>{project.highlightsTitle}</h3>
             <div className="expanded-highlights">{project.highlights.map(item => <div key={item.title}>
               <div className="highlight"><h4>{item.title}</h4><p>{item.text}</p></div>
-              <Figures project={project} at={item.title} />
+              <Figures project={project} at={item.title} onZoom={setZoomed} />
             </div>)}</div>
           </>}
           {project.note && <p className="expanded-note">{project.note}</p>}
-          <Figures project={project} at="note" />
+          <Figures project={project} at="note" onZoom={setZoomed} />
           {project.url && <div className="expanded-link-row">
             <a className="expanded-link" href={project.url} target="_blank" rel="noreferrer">{project.linkLabel ?? 'Visit'} <Arrow /></a>
             {project.linkNote && <p>{project.linkNote}</p>}
@@ -153,6 +182,7 @@ function ExpandedProject({ project, origin, onClosed }: { project: Project; orig
         </div>
       </div>
     </div>
+    {zoomed && <Zoom image={zoomed} alt={`${project.name}: ${zoomed.caption}`} onClose={() => setZoomed(null)} />}
   </>;
 }
 
@@ -191,7 +221,7 @@ export default function OrigamiGallery({ items }: { items: Project[] }) {
 }
 
 // A compact row of origamis for the home page; each one links to its card on the full page.
-export function OrigamiLinks({ items, page }: { items: Project[]; page: string }) {
+export function OrigamiLinks({ items, page, cue }: { items: Project[]; page: string; cue: string }) {
   const [hovered, setHovered] = useState<string | null>(null);
   return <ul className="origami-links">{items.map(item => <li key={item.name}>
     <a href={siteUrl(`${page}?open=${item.origami}`)}
@@ -200,6 +230,7 @@ export function OrigamiLinks({ items, page }: { items: Project[]; page: string }
       <OrigamiCanvas className="origami-link-canvas" name={item.origami} hovered={hovered === item.name} />
       <span className="origami-link-name">{item.name}</span>
       <span className="origami-link-type">{item.type}</span>
+      <span className="origami-link-cue">{cue}</span>
     </a>
   </li>)}</ul>;
 }

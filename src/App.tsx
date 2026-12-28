@@ -171,7 +171,7 @@ export default function App() {
             <h2 id="work-title">Selected work</h2>
             <a className="intro-link" href={siteUrl('/work')}>See all work</a>
           </div>
-          <OrigamiLinks items={projects} page="/work" />
+          <OrigamiLinks items={projects} page="/work" cue="View project" />
         </section>
         <section className="about-section" id="life" aria-labelledby="life-title">
           <div className="section-head">
@@ -179,7 +179,7 @@ export default function App() {
             <a className="intro-link" href={siteUrl('/life')}>More on life</a>
           </div>
           <p className="section-lede">{sections.find(s => s.id === 'life')!.description}</p>
-          <OrigamiLinks items={life} page="/life" />
+          <OrigamiLinks items={life} page="/life" cue="Read more" />
         </section>
         <section className="about-section contact" id="contact" aria-labelledby="contact-title">
           <h2 id="contact-title">Get in touch</h2>
