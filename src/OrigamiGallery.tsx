@@ -42,7 +42,8 @@ type Image = NonNullable<Project['images']>[number];
 function Figures({ project, at, onZoom }: { project: Project; at: string; onZoom: (image: Image) => void }) {
   return <>{project.images?.filter(image => image.after === at).map(image => <figure className="story-figure" key={image.src}>
     <button className="story-figure-zoom" onClick={() => onZoom(image)} aria-label={`Zoom in: ${image.caption}`}>
-      <img src={siteUrl(image.src)} alt={`${project.name}: ${image.caption}`} loading="lazy" />
+      <img src={siteUrl(image.src)} width={image.width} height={image.height} alt={`${project.name}: ${image.caption}`} decoding="async"
+        onLoad={event => event.currentTarget.classList.add('is-loaded')} ref={img => { if (img?.complete) img.classList.add('is-loaded'); }} />
     </button>
     <figcaption>{image.caption}</figcaption>
   </figure>)}</>;
@@ -106,6 +107,10 @@ function ExpandedProject({ project, origin, onClosed }: { project: Project; orig
   const [open, setOpen] = useState(false);
   const [zoomed, setZoomed] = useState<Image | null>(null);
   const typing = useTyping(project.hook, open);
+
+  // Start fetching the screenshots as soon as the card opens, so they are ready by the time
+  // the reader reaches them (Lofer only shows them once its question has been typed out).
+  useEffect(() => { project.images?.forEach(image => { new window.Image().src = siteUrl(image.src); }); }, [project]);
 
   const close = () => {
     const node = card.current;

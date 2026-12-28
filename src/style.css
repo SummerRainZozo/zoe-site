@@ -214,7 +214,9 @@ footer a:hover { text-decoration:underline; }
 @media (max-width:760px) { .music-taste dl div { grid-template-columns:1fr; gap:2px; } }
 .story-figure { margin:18px 0 26px; }
 .story-figure-zoom { display:block; width:100%; padding:0; border:1px solid var(--line); background:#fff; overflow:hidden; cursor:zoom-in; }
-.story-figure img { display:block; width:100%; height:auto; transition:transform 600ms cubic-bezier(.2,.7,.2,1); }
+.story-figure-zoom { background:#e8e7e3; }
+.story-figure img { display:block; width:100%; height:auto; opacity:0; transition:opacity 400ms, transform 600ms cubic-bezier(.2,.7,.2,1); }
+.story-figure img.is-loaded { opacity:1; }
 .story-figure-zoom:hover img { transform:scale(1.015); }
 .story-figure figcaption { font-size:14px; color:var(--slate); margin-top:10px; }
 .visually-hidden { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }

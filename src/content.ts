@@ -30,7 +30,7 @@ export type Project = {
   facts?: string; hook?: [question: string, scenario: string]; summary?: string | string[]; highlightsTitle?: string; highlights?: { title: string; text: string }[]; note?: string;
   musicTaste?: { genres: string[]; band: string };
   url?: string; linkLabel?: string; linkNote?: string; // `after` places an image after the summary, a highlight (by its title) or the note.
-  images?: { src: string; caption: string; after: string }[];
+  images?: { src: string; width: number; height: number; caption: string; after: string }[];
 };
 export const projects: Project[] = [
   {
@@ -49,11 +49,11 @@ export const projects: Project[] = [
     note: 'The Lofer tile has a wavy, six-lobed edge. Tiles latch edge to edge, so two wrap an elbow, three make a knee band and six cover the back.',
     url: 'https://lofercare.github.io/', linkLabel: 'Visit the Lofer website',
     images: [
-      { src: '/lofer/hero.jpg', caption: 'The Lofer tile: heat, micro-current and vibration in one wearable', after: 'summary' },
-      { src: '/lofer/app.jpg', caption: 'The app: it asks about your symptoms, pinpoints the area and checks a movement', after: 'Checks' },
-      { src: '/lofer/loop.jpg', caption: 'The Lofer Loop: listen, analyse, verify, soothe, reassess, learn', after: 'Learns' },
-      { src: '/lofer/tile.jpg', caption: 'One small tile, four functions', after: 'Soothes' },
-      { src: '/lofer/inside.jpg', caption: 'Inside Lofer: silicone cover, battery, custom circuit board and chassis', after: 'note' },
+      { src: '/lofer/hero.jpg', width: 1440, height: 900, caption: 'The Lofer tile: heat, micro-current and vibration in one wearable', after: 'summary' },
+      { src: '/lofer/app.jpg', width: 1280, height: 1364, caption: 'The app: it asks about your symptoms, pinpoints the area and checks a movement', after: 'Checks' },
+      { src: '/lofer/loop.jpg', width: 1280, height: 1259, caption: 'The Lofer Loop: listen, analyse, verify, soothe, reassess, learn', after: 'Learns' },
+      { src: '/lofer/tile.jpg', width: 1280, height: 1764, caption: 'One small tile, four functions', after: 'Soothes' },
+      { src: '/lofer/inside.jpg', width: 1440, height: 1180, caption: 'Inside Lofer: silicone cover, battery, custom circuit board and chassis', after: 'note' },
     ],
   },
   {
@@ -72,9 +72,9 @@ export const projects: Project[] = [
     url: 'https://github.com/SummerRainZozo/bench-buddy-physical-ai-hack', linkLabel: 'View the code on GitHub',
     linkNote: 'It runs locally with a camera and an Arduino, so there is no hosted demo.',
     images: [
-      { src: '/bench-buddy/landing.jpg', caption: 'Landing: tell it your parts and it picks a circuit', after: 'summary' },
-      { src: '/bench-buddy/conversation.jpg', caption: 'Talking to the agent: it hears your parts and plans a seven-step build', after: 'Stays hands-free' },
-      { src: '/bench-buddy/checks.jpg', caption: 'Building: each step is checked before the next, with target rows lit on the board', after: 'Mirrors the board' },
+      { src: '/bench-buddy/landing.jpg', width: 1440, height: 900, caption: 'Landing: tell it your parts and it picks a circuit', after: 'summary' },
+      { src: '/bench-buddy/conversation.jpg', width: 1440, height: 900, caption: 'Talking to the agent: it hears your parts and plans a seven-step build', after: 'Stays hands-free' },
+      { src: '/bench-buddy/checks.jpg', width: 1440, height: 900, caption: 'Building: each step is checked before the next, with target rows lit on the board', after: 'Mirrors the board' },
     ],
   },
   {
@@ -104,11 +104,11 @@ export const projects: Project[] = [
     url: 'https://vibe-trading-self.vercel.app/', linkLabel: 'Open the live app',
     linkNote: 'Sign-in only: the app is connected to a private Alpaca paper account.',
     images: [
-      { src: '/vibe-trading/overview.jpg', caption: 'Overview: the practice portfolio, positions and watchlist', after: 'Overview' },
-      { src: '/vibe-trading/research.jpg', caption: 'Research: daily price history from 30 days to all time', after: 'Research' },
-      { src: '/vibe-trading/strategy.jpg', caption: 'Strategy: a momentum backtest against buy-and-hold, after costs', after: 'Strategy' },
-      { src: '/vibe-trading/comps.jpg', caption: 'Comps: valuation and operating metrics next to peers', after: 'Research' },
-      { src: '/vibe-trading/order.jpg', caption: 'Paper order: the ticket, session checks and summary before review', after: 'Orders' },
+      { src: '/vibe-trading/overview.jpg', width: 1440, height: 900, caption: 'Overview: the practice portfolio, positions and watchlist', after: 'Overview' },
+      { src: '/vibe-trading/research.jpg', width: 1440, height: 900, caption: 'Research: daily price history from 30 days to all time', after: 'Research' },
+      { src: '/vibe-trading/strategy.jpg', width: 1440, height: 900, caption: 'Strategy: a momentum backtest against buy-and-hold, after costs', after: 'Strategy' },
+      { src: '/vibe-trading/comps.jpg', width: 1440, height: 900, caption: 'Comps: valuation and operating metrics next to peers', after: 'Research' },
+      { src: '/vibe-trading/order.jpg', width: 1440, height: 900, caption: 'Paper order: the ticket, session checks and summary before review', after: 'Orders' },
     ],
   },
 ];
