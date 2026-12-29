@@ -146,6 +146,8 @@ footer a:hover { text-decoration:underline; }
 .background-field { position:fixed; inset:0; width:100%; height:100%; z-index:0; pointer-events:none; }
 /* Selected work: origami cards that unfold into a larger card. */
 .origami-grid { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:22px; }
+/* An odd card out at the end spans both columns, with its origami beside the text. */
+@media (min-width:701px) { .origami-grid:not(.origami-grid-three) > .origami-card:last-child:nth-child(odd) { grid-column:1 / -1; grid-template-columns:1fr 1fr; grid-template-rows:none; align-items:center; } .origami-grid:not(.origami-grid-three) > .origami-card:last-child:nth-child(odd) .origami-card-text { padding:28px 28px 28px 0; } }
 .origami-card { position:relative; display:grid; grid-template-rows:auto 1fr; text-align:left; color:var(--ink); background:var(--surface); border:1px solid var(--line); padding:0; cursor:pointer; overflow:hidden; backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); transition:border-color 300ms, transform 400ms cubic-bezier(.2,.7,.2,1); }
 .origami-card::before { content:''; position:absolute; left:0; top:0; width:100%; height:1px; background:linear-gradient(90deg, transparent, var(--gold), transparent); transform:translateX(-100%); transition:transform 900ms cubic-bezier(.2,.7,.2,1); }
 .origami-card:hover, .origami-card:focus-visible { border-color:#b5b8b9; transform:translateY(-3px); }
@@ -265,7 +267,7 @@ footer a:hover { text-decoration:underline; }
 @media (max-width:700px) { .journey { gap:26px; } .journey li { grid-template-columns:1fr; gap:4px; } }
 
 /* Origami row linking to Work and Life */
-.origami-links { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:18px; }
+.origami-links { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(auto-fit, minmax(176px, 1fr)); gap:18px; }
 .origami-links a { display:flex; flex-direction:column; gap:4px; padding:0 0 16px; transition:transform 400ms cubic-bezier(.2,.7,.2,1); }
 .origami-links a:hover, .origami-links a:focus-visible { transform:translateY(-3px); }
 .origami-link-canvas { display:block; width:100%; aspect-ratio:4 / 3; background:var(--surface); border:1px solid var(--line); margin-bottom:12px; transition:border-color 300ms; }

@@ -152,5 +152,20 @@ function coffee(): Origami {
   return { points: b.points, edges: b.edges, tilt: .42 };
 }
 
-export const ORIGAMI = { lofer: loferTile(), benchBuddy: benchBuddy(), sparkling: sparkling(), vibeTrading: vibeTrading(), music: music(), sports: sports(), coffee: coffee() };
+// Nook: its logo in four blocks, a ticked to-do, two nooks and a record.
+function nook(): Origami {
+  const b = builder(), t = .07, gap = .06;
+  box(b, [-.95, gap, -t], [-gap, .95, t]);
+  box(b, [gap, gap, -t], [.95, .95, t]);
+  box(b, [-.95, -.95, -t], [-gap, -gap, t]);
+  const tick = [[-.76, .5], [-.6, .33], [-.26, .7]].map(([x, y]) => b.add([x, y, t + .02]));
+  b.link(tick[0], tick[1]); b.link(tick[1], tick[2]);
+  const disc = (r: number, z: number, n = 20) => Array.from({ length: n }, (_, i) => { const a = i / n * Math.PI * 2; return b.add([.5 + r * Math.cos(a), -.5 + r * Math.sin(a), z]); });
+  const front = disc(.44, t), back = disc(.44, -t), label = disc(.16, t + .01, 10), hole = disc(.04, t + .01, 6);
+  [front, back, label, hole].forEach(b.loop); front.forEach((id, i) => { if (i % 2 === 0) b.link(id, back[i]); });
+  // Laid flat, like the Lofer tile, so it reads from above as it turns.
+  return { points: b.points.map(([x, y, z]): Vec3 => [x * .85, z * 1.6, -y * .85]), edges: b.edges, tilt: .75 };
+}
+
+export const ORIGAMI = { lofer: loferTile(), benchBuddy: benchBuddy(), sparkling: sparkling(), vibeTrading: vibeTrading(), music: music(), sports: sports(), coffee: coffee(), nook: nook() };
 export type OrigamiName = keyof typeof ORIGAMI;
