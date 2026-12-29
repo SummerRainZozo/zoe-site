@@ -31,6 +31,8 @@ export type Project = {
   musicTaste?: { genres: string[]; band: string };
   url?: string; linkLabel?: string; linkNote?: string; // `after` places an image after the summary, a highlight (by its title) or the note.
   images?: { src: string; width: number; height: number; caption: string; after: string }[];
+  // One image at a time under the introduction, with small previews to switch between them.
+  gallery?: { src: string; thumb: string; width: number; height: number; caption: string }[];
 };
 export const projects: Project[] = [
   {
@@ -107,15 +109,11 @@ export const projects: Project[] = [
     note: 'Every manual order goes through a review that expires after two minutes and an explicit confirmation, and the server checks buying power, holdings and the trading session again before sending it. The bot stays off until I switch it on for a backtested strategy. Everything connects only to Alpaca’s paper API, so no real money is ever at risk.',
     url: 'https://vibe-trading-self.vercel.app/', linkLabel: 'Open the live app',
     linkNote: 'Sign-in only: the app is connected to a private Alpaca paper account.',
-    images: [
-      { src: '/vibe-trading/overview.jpg', width: 1440, height: 900, caption: 'Overview: the practice portfolio, its strategies and positions', after: 'summary' },
-      { src: '/vibe-trading/strategy-lab.jpg', width: 1440, height: 900, caption: 'Strategy Lab: factors picked from a library, each with its formula, lookback and weight', after: 'Strategy Lab' },
-      { src: '/vibe-trading/strategy-summary.jpg', width: 1440, height: 900, caption: 'What the strategy does, in plain English, and what it would hold today', after: 'Strategy Lab' },
-      { src: '/vibe-trading/backtest.jpg', width: 1440, height: 900, caption: 'A multi-factor backtest against SPY: metrics, portfolio value and drawdown', after: 'Backtesting' },
-      { src: '/vibe-trading/screener.jpg', width: 1440, height: 900, caption: 'Screener: companies over $100bn at under 20× EBITDA, ranked by market cap', after: 'Screener' },
-      { src: '/vibe-trading/research.jpg', width: 1440, height: 900, caption: 'Stock research: a year of daily prices', after: 'Research' },
-      { src: '/vibe-trading/financials.jpg', width: 1440, height: 900, caption: 'Financial statements: the latest quarter and four fiscal years side by side', after: 'Research' },
-      { src: '/vibe-trading/order.jpg', width: 1440, height: 900, caption: 'Paper order: the ticket, the trading session and a summary before review', after: 'Orders' },
+    gallery: [
+      { src: '/vibe-trading/backtest.webp', thumb: '/vibe-trading/backtest-thumb.webp', width: 1264, height: 640, caption: 'Backtesting: a multi-factor strategy against SPY over three years, after costs' },
+      { src: '/vibe-trading/summary.webp', thumb: '/vibe-trading/summary-thumb.webp', width: 1056, height: 566, caption: 'Strategy Lab: the strategy explained in plain English, with what is worth checking' },
+      { src: '/vibe-trading/screener.webp', thumb: '/vibe-trading/screener-thumb.webp', width: 1360, height: 526, caption: 'Screener: companies over $100bn at under 20× EBITDA, ranked by market cap' },
+      { src: '/vibe-trading/chart.webp', thumb: '/vibe-trading/chart-thumb.webp', width: 1360, height: 555, caption: 'Stock research: a year of daily prices' },
     ],
   },
   {

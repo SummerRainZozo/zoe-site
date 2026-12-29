@@ -300,3 +300,25 @@ footer a:hover { text-decoration:underline; }
 @keyframes zoom-in { from { opacity:0; } to { opacity:1; } }
 .origami-link-cue { margin-top:6px; align-self:flex-start; font-size:14px; padding-bottom:3px; border-bottom:1px solid var(--gold); }
 .origami-links a:hover .origami-link-cue { color:var(--gold-deep); }
+
+/* Gallery: one screenshot at a time in a frame of fixed shape, with previews to switch. */
+.gallery { margin:26px 0 30px; }
+.gallery-stage { position:relative; display:block; width:100%; aspect-ratio:15 / 8; padding:0; border:1px solid var(--line); background:#fff; cursor:zoom-in; overflow:hidden; }
+.gallery-stage img { position:absolute; inset:clamp(10px, 1.6vw, 20px); width:calc(100% - 2 * clamp(10px, 1.6vw, 20px)); height:calc(100% - 2 * clamp(10px, 1.6vw, 20px)); object-fit:contain; animation:gallery-in 380ms ease both; }
+/* On wide screens the gallery uses the card's spare width beside the reading column. */
+@media (min-width:1100px) { .expanded-text .gallery { width:min(calc(100% + 168px), 58vw); } }
+@keyframes gallery-in { from { opacity:0; } to { opacity:1; } }
+.gallery-bar { display:flex; align-items:center; justify-content:space-between; gap:16px; margin-top:12px; }
+.gallery-caption { font-size:14px; color:var(--slate); }
+.gallery-controls { display:flex; align-items:center; gap:6px; flex:none; }
+.gallery-count { font-size:13px; color:var(--slate); margin-right:6px; font-variant-numeric:tabular-nums; }
+.gallery-controls button { width:34px; height:34px; display:grid; place-items:center; border:1px solid var(--line); border-radius:50%; background:transparent; color:var(--ink); cursor:pointer; transition:border-color 200ms; }
+.gallery-controls button:hover { border-color:var(--gold); }
+.gallery-controls svg { width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:1.4; stroke-linecap:round; stroke-linejoin:round; }
+.gallery-thumbs { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0, 96px); gap:8px; margin-top:12px; }
+.gallery-thumbs button { aspect-ratio:15 / 8; padding:4px; display:grid; place-items:center; border:1px solid var(--line); background:#fff; cursor:pointer; opacity:.6; transition:opacity 200ms, border-color 200ms; }
+.gallery-thumbs button:hover { opacity:.9; }
+.gallery-thumbs button[aria-current="true"] { opacity:1; border-color:var(--gold); }
+.gallery-thumbs img { display:block; max-width:100%; max-height:100%; }
+@media (pointer:coarse) { .gallery-controls button { width:44px; height:44px; } }
+@media (prefers-reduced-motion:reduce) { .gallery-stage img { animation:none; } }

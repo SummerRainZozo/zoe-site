@@ -34,8 +34,8 @@ function Vinyl() {
   </svg>;
 }
 
-// A screenshot placed in the story, after the paragraph or highlight named by its `after`.
-type Image = NonNullable<Project['images']>[number];
+type Image = { src: string; caption: string };
+type Slide = NonNullable<Project['gallery']>[number];
 
 // A screenshot placed in the story, after the paragraph or highlight named by its `after`.
 // Clicking it opens the zoom view.
@@ -47,6 +47,31 @@ function Figures({ project, at, onZoom }: { project: Project; at: string; onZoom
     </button>
     <figcaption>{image.caption}</figcaption>
   </figure>)}</>;
+}
+
+// One picture at a time in a frame of fixed shape, so the card never jumps as pictures change.
+// Previews underneath, arrows and the arrow keys switch; clicking the picture opens the zoom view.
+function Gallery({ project, slides, onZoom }: { project: Project; slides: Slide[]; onZoom: (image: Image) => void }) {
+  const [index, setIndex] = useState(0);
+  const go = (to: number) => setIndex((to + slides.length) % slides.length);
+  const slide = slides[index];
+  return <figure className="gallery" aria-roledescription="gallery" aria-label={`${project.name} screenshots`}
+    onKeyDown={event => { if (event.key === 'ArrowRight') { event.preventDefault(); go(index + 1); } if (event.key === 'ArrowLeft') { event.preventDefault(); go(index - 1); } }}>
+    <button className="gallery-stage" onClick={() => onZoom(slide)} aria-label={`Zoom in: ${slide.caption}`}>
+      <img key={slide.src} src={siteUrl(slide.src)} width={slide.width} height={slide.height} alt={`${project.name}: ${slide.caption}`} decoding="async" />
+    </button>
+    <figcaption className="gallery-bar">
+      <span className="gallery-caption" aria-live="polite">{slide.caption}</span>
+      <span className="gallery-controls">
+        <span className="gallery-count">{index + 1} / {slides.length}</span>
+        <button onClick={() => go(index - 1)} aria-label="Previous screenshot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <button onClick={() => go(index + 1)} aria-label="Next screenshot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+      </span>
+    </figcaption>
+    <div className="gallery-thumbs">{slides.map((item, i) => <button key={item.src} aria-current={i === index} onClick={() => setIndex(i)} aria-label={`Show: ${item.caption}`}>
+      <img src={siteUrl(item.thumb)} alt="" />
+    </button>)}</div>
+  </figure>;
 }
 
 // A screenshot shown over the card: fitted to the screen first, then at full size on click.
@@ -110,7 +135,7 @@ function ExpandedProject({ project, origin, onClosed }: { project: Project; orig
 
   // Start fetching the screenshots as soon as the card opens, so they are ready by the time
   // the reader reaches them (Lofer only shows them once its question has been typed out).
-  useEffect(() => { project.images?.forEach(image => { new window.Image().src = siteUrl(image.src); }); }, [project]);
+  useEffect(() => { [...project.images ?? [], ...project.gallery ?? []].forEach(image => { new window.Image().src = siteUrl(image.src); }); }, [project]);
 
   const close = () => {
     const node = card.current;
@@ -162,6 +187,7 @@ function ExpandedProject({ project, origin, onClosed }: { project: Project; orig
           {typing.done && <div className={project.hook ? 'expanded-rest is-revealed' : 'expanded-rest'}>
           {[project.summary ?? project.description].flat().map(paragraph => <p className="expanded-summary" key={paragraph}>{paragraph}</p>)}
           <Figures project={project} at="summary" onZoom={setZoomed} />
+          {project.gallery && <Gallery project={project} slides={project.gallery} onZoom={setZoomed} />}
           {project.musicTaste && <section className="music-taste" aria-labelledby="music-taste-title">
             <Vinyl />
             <h3 id="music-taste-title">Zoe’s music taste</h3>
