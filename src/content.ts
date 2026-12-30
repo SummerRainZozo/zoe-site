@@ -3,7 +3,7 @@ import type { OrigamiName } from './origami';
 export const profile = {
   name: 'Zoe Gong',
   descriptor: 'Private equity investor and AI builder, based in London.',
-  bio: 'I grew up in Hong Kong, where I co-founded my first venture as a teenager, and came to London to study philosophy and mathematics at UCL. Today I work in private equity at Goldman Sachs, and outside of it, I’m a builder: on my own startup and on hackathon projects in physical AI.',
+  bio: 'I grew up in Hong Kong and co-founded my first venture as a teenager. Then London, to study philosophy and maths at UCL. By day I invest in private equity at Goldman Sachs. The rest of the time I build: my own startup, Lofer, and hackathon projects in physical AI.',
   // Phrases wrapped in ** are highlighted on the page.
   goal: ['I’m drawn to **steep learning curves** and being close to the **frontier of AI**, where my understanding of the world is constantly challenged and renewed. Studying philosophy and maths taught me to **see the bigger picture**, reason from general principles and work through their practical implications.', 'I enjoy taking an idea from its earliest stages, bringing gifted minds together around a **shared vision** and taking responsibility for what it becomes. At the moment, I’m particularly curious about **AI infrastructure and economics**, from inference and compute efficiency to token usage and pricing optimisation.'],
   location: 'London, United Kingdom',
@@ -15,10 +15,10 @@ export const profile = {
 
 // The About section, told in order.
 export const journey = [
-  { stage: 'Hong Kong', title: 'Co-founded Sparkling', text: 'Oversaw the entire operation of a teenage entrepreneurship organisation, then built its Hong Kong branch from scratch and raised about £20,000 for a competition to select and fund the most promising ideas.' },
-  { stage: 'University College London', title: 'Philosophy and Mathematics', text: 'First Class Honours and the Dean’s List, specialising in modal logic, large language models and algebra.' },
-  { stage: 'Goldman Sachs, London', title: 'Private equity', text: 'Underwriting and investing in businesses, with exposure to technology, industrials and healthcare. Beyond the usual junior remit, I also support my deal lead on deal-term negotiations and legal matters.' },
-  { stage: 'Now', title: 'Building in AI', text: 'Founding Lofer, a health tech wearable, and placing third at the Physical AI Hack with Bench Buddy, sponsored by ElevenLabs, microAGI and NEA.' },
+  { stage: 'Hong Kong', title: 'Co-founded Sparkling', text: 'A teenage entrepreneurship organisation. I built its Hong Kong branch from nothing and raised about £20,000 for a competition that funded the best ideas.' },
+  { stage: 'University College London', title: 'Philosophy and Mathematics', text: 'First Class Honours and the Dean’s List. Most of my time went on modal logic, large language models and algebra.' },
+  { stage: 'Goldman Sachs, London', title: 'Private equity', text: 'I underwrite and invest in businesses across technology, industrials and healthcare. I also work with my deal lead on deal terms and legal matters, which isn’t usually a junior’s job.' },
+  { stage: 'Now', title: 'Building in AI', text: 'Founding Lofer, a health tech wearable. Took third place at the Physical AI Hack (ElevenLabs, microAGI, NEA) with Bench Buddy.' },
 ];
 export const sections = [
   { id: 'about', title: 'About', description: 'Background, motivations and ethos.' },
