@@ -217,6 +217,11 @@ function ExpandedProject({ project, origin, onClosed }: { project: Project; orig
   </>;
 }
 
+// A small status tag with a softly pulsing dot, for featured projects.
+function Badge({ text }: { text: string }) {
+  return <span className="badge"><span className="badge-dot" aria-hidden="true" />{text}</span>;
+}
+
 // Cards with an origami each; a click unfolds the card into a larger one with the details.
 export default function OrigamiGallery({ items }: { items: Project[] }) {
   const [hovered, setHovered] = useState<string | null>(null);
@@ -242,6 +247,7 @@ export default function OrigamiGallery({ items }: { items: Project[] }) {
       aria-haspopup="dialog">
       <OrigamiCanvas className="origami-card-canvas" name={project.origami} hovered={hovered === project.name} />
       <span className="origami-card-text">
+        {project.badge && <Badge text={project.badge} />}
         <span className="origami-card-title">{project.name}</span>
         <span className="origami-card-description">{project.description}</span>
         <span className="origami-card-cue">Unfold</span>
@@ -252,13 +258,14 @@ export default function OrigamiGallery({ items }: { items: Project[] }) {
 }
 
 // A compact row of origamis for the home page; each one links to its card on the full page.
-export function OrigamiLinks({ items, page, cue }: { items: Project[]; page: string; cue: string }) {
+export function OrigamiLinks({ items, page, cue, featured = false }: { items: Project[]; page: string; cue: string; featured?: boolean }) {
   const [hovered, setHovered] = useState<string | null>(null);
-  return <ul className="origami-links">{items.map(item => <li key={item.name}>
+  return <ul className={featured ? 'origami-links origami-links-featured' : 'origami-links'}>{items.map(item => <li key={item.name}>
     <a href={siteUrl(`${page}?open=${item.origami}`)}
       onPointerEnter={() => setHovered(item.name)} onPointerLeave={() => setHovered(null)}
       onFocus={() => setHovered(item.name)} onBlur={() => setHovered(null)}>
       <OrigamiCanvas className="origami-link-canvas" name={item.origami} hovered={hovered === item.name} />
+      {item.badge && <Badge text={item.badge} />}
       <span className="origami-link-name">{item.name}</span>
       <span className="origami-link-type">{item.type}</span>
       <span className="origami-link-cue">{cue}</span>

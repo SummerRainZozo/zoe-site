@@ -32,11 +32,14 @@ export type Project = {
   url?: string; linkLabel?: string; linkNote?: string; // `after` places an image after the summary, a highlight (by its title) or the note.
   images?: { src: string; width: number; height: number; caption: string; after: string }[];
   // One image at a time under the introduction, with small previews to switch between them.
+  // Featured projects lead the Work page and home page, each with a small status tag.
+  featured?: boolean;
+  badge?: string;
   gallery?: { src: string; thumb: string; width: number; height: number; caption: string }[];
 };
 export const projects: Project[] = [
   {
-    name: 'Lofer', category: 'Entrepreneurship', type: 'Hardware & AI', origami: 'lofer',
+    name: 'Lofer', category: 'Entrepreneurship', type: 'Hardware & AI', origami: 'lofer', featured: true, badge: 'Building now',
     description: 'A health tech wearable startup combining modular hardware and software for more accessible, personalised care at home.',
     facts: 'Founder · In development',
     hook: ['Have you ever made a sore muscle worse, by massaging it the wrong way or overdoing it with a massage gun?', 'Now imagine the only fix left is an overpriced physiotherapy session, three weeks away, at a time that doesn’t fit your schedule.'],
@@ -59,7 +62,7 @@ export const projects: Project[] = [
     ],
   },
   {
-    name: 'Bench Buddy', category: 'Hackathon', type: 'Physical AI', origami: 'benchBuddy',
+    name: 'Bench Buddy', category: 'Hackathon', type: 'Physical AI', origami: 'benchBuddy', featured: true, badge: 'New · 3rd place',
     description: 'A real-time, vision-guided assistant that helps users assemble electronics and troubleshoot problems.',
     facts: '3rd place · Physical AI Hack, October 2026 · Team of three',
     summary: 'A second pair of eyes and hands at your electronics bench. Bench Buddy knows your parts, watches your board through a camera, probes your circuit and tells you, out loud, why it isn’t working.',
@@ -170,3 +173,6 @@ export const life: Project[] = [
     ],
   },
 ];
+
+export const featuredProjects = projects.filter(project => project.featured);
+export const moreProjects = projects.filter(project => !project.featured);

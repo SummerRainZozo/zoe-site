@@ -322,3 +322,15 @@ footer a:hover { text-decoration:underline; }
 .gallery-thumbs img { display:block; max-width:100%; max-height:100%; }
 @media (pointer:coarse) { .gallery-controls button { width:44px; height:44px; } }
 @media (prefers-reduced-motion:reduce) { .gallery-stage img { animation:none; } }
+
+/* Project groups and the status tag on featured projects. */
+.group-title { font-size:14px; font-weight:400; letter-spacing:.08em; text-transform:uppercase; color:var(--slate); margin:0 0 16px; }
+.group-title ~ .group-title { margin-top:48px; }
+.badge { align-self:flex-start; display:inline-flex; align-items:center; gap:8px; padding:4px 11px 4px 9px; border:1px solid rgba(176, 138, 62, .45); border-radius:999px; font-size:12px; letter-spacing:.04em; color:var(--gold-deep); background:rgba(176, 138, 62, .08); }
+.badge-dot { position:relative; width:7px; height:7px; border-radius:50%; background:var(--gold); }
+.badge-dot::after { content:''; position:absolute; inset:0; border-radius:50%; background:var(--gold); animation:badge-pulse 2.4s ease-out infinite; }
+@keyframes badge-pulse { from { transform:scale(1); opacity:.6; } to { transform:scale(2.8); opacity:0; } }
+@media (prefers-reduced-motion:reduce) { .badge-dot::after { animation:none; } }
+.origami-links .badge { margin:0 0 6px 14px; }
+.origami-links-featured { grid-template-columns:repeat(2, minmax(0, 1fr)); }
+.origami-links-featured .origami-link-canvas { aspect-ratio:16 / 9; }

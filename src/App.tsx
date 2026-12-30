@@ -1,4 +1,4 @@
-import { profile, sections, projects, life, journey } from './content';
+import { profile, sections, life, journey, featuredProjects, moreProjects } from './content';
 import ParticleSculpture from './ParticleSculpture';
 import BackgroundField from './BackgroundField';
 import OrigamiGallery, { OrigamiLinks } from './OrigamiGallery';
@@ -22,7 +22,12 @@ function Details({ id }: { id: SectionId }) {
         <div><h3>{step.title}</h3><p>{step.text}</p></div>
       </li>)}</ol>;
     case 'work':
-      return <OrigamiGallery items={projects} />;
+      return <>
+        <h3 className="group-title">Current focus</h3>
+        <OrigamiGallery items={featuredProjects} />
+        <h3 className="group-title">More projects</h3>
+        <OrigamiGallery items={moreProjects} />
+      </>;
     case 'life':
       return <OrigamiGallery items={life} />;
   }
@@ -171,7 +176,10 @@ export default function App() {
             <h2 id="work-title">Selected work</h2>
             <a className="intro-link" href={siteUrl('/work')}>See all work</a>
           </div>
-          <OrigamiLinks items={projects} page="/work" cue="View project" />
+          <h3 className="group-title">Current focus</h3>
+          <OrigamiLinks items={featuredProjects} page="/work" cue="View project" featured />
+          <h3 className="group-title">More projects</h3>
+          <OrigamiLinks items={moreProjects} page="/work" cue="View project" />
         </section>
         <section className="about-section" id="life" aria-labelledby="life-title">
           <div className="section-head">
