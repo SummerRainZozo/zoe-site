@@ -4,6 +4,23 @@ import { N, SHAPES, SHAPE_NAMES, HOLD, DISPERSE, REBUILD, PERIOD, ease, connecti
 
 const CYCLE = PERIOD * SHAPES.length;
 
+// The visitor's pointer is a soft field: within it, dots part a little and lines warm.
+// Displacement happens on screen, after projection, so lines stay joined to their dots.
+const FIELD = `
+  uniform vec2 pointer; uniform float field; uniform float aspect;
+  float applyField(inout vec4 position){
+    vec2 ndc = position.xy / position.w;
+    vec2 d = (ndc - pointer) * vec2(aspect, 1.0);
+    float r = length(d);
+    float f = field * exp(-r * r / .075);
+    vec2 dir = r > .0001 ? d / r : vec2(0.0);
+    ndc += dir * f * .075 / vec2(aspect, 1.0);
+    position.xy = ndc * position.w;
+    return f;
+  }
+`;
+
+
 const prefersReduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 function FallbackSphere(){
@@ -45,28 +62,30 @@ export default function ParticleSculpture({clock}:{clock?:{current:number|null}}
     scene.add(group);
 
     const pixelRatio=renderer.getPixelRatio();
+    const fieldUniforms={pointer:{value:new THREE.Vector2(0,0)}, field:{value:0}, aspect:{value:1}};
     const pointBuffer=new Float32Array(N*3);
     const pointGeo=new THREE.BufferGeometry();
     pointGeo.setAttribute('position',new THREE.BufferAttribute(pointBuffer,3).setUsage(THREE.DynamicDrawUsage));
     const pointMaterial=new THREE.ShaderMaterial({
-      uniforms:{ tint:{value:new THREE.Color('#2F353B')}, ratio:{value:pixelRatio}},
-      vertexShader:`
-        uniform float ratio; varying float opacity;
+      uniforms:{ tint:{value:new THREE.Color('#2F353B')}, warm:{value:new THREE.Color('#8E6E2C')}, ratio:{value:pixelRatio}, pointer:fieldUniforms.pointer, field:fieldUniforms.field, aspect:fieldUniforms.aspect},
+      vertexShader:FIELD+`
+        uniform float ratio; varying float opacity; varying float glow;
         void main(){
           vec4 mv = modelViewMatrix * vec4(position,1.0);
           gl_Position = projectionMatrix * mv;
+          glow = applyField(gl_Position);
           float d=clamp((7.0+mv.z)/2.8,0.0,1.0);
-          gl_PointSize=(3.0+2.0*d)*ratio;
+          gl_PointSize=(3.0+2.0*d)*(1.0+.3*glow)*ratio;
           opacity=.55+.4*d;
         }
       `,
       fragmentShader:`
-        uniform vec3 tint; varying float opacity;
+        uniform vec3 tint; uniform vec3 warm; varying float opacity; varying float glow;
         void main(){
           float d=length(gl_PointCoord-vec2(.5));
           float edge=1.0-smoothstep(.31,.5,d);
           if(edge < .01) discard;
-          gl_FragColor=vec4(tint,opacity*edge);
+          gl_FragColor=vec4(mix(tint,warm,glow*.7),opacity*edge);
           #include <colorspace_fragment>
         }
       `,
@@ -82,21 +101,22 @@ export default function ParticleSculpture({clock}:{clock?:{current:number|null}}
     lineGeo.setAttribute('position',new THREE.BufferAttribute(lineBuffer,3).setUsage(THREE.DynamicDrawUsage));
     lineGeo.setAttribute('strength',new THREE.BufferAttribute(strengths,1).setUsage(THREE.DynamicDrawUsage));
     const lineMaterial=new THREE.ShaderMaterial({
-      uniforms:{tint:{value:new THREE.Color('#A8873F')}, visibility:{value:1}},
-      vertexShader:`
-        attribute float strength; varying float opacity;
+      uniforms:{tint:{value:new THREE.Color('#A8873F')}, warm:{value:new THREE.Color('#C49A3C')}, visibility:{value:1}, pointer:fieldUniforms.pointer, field:fieldUniforms.field, aspect:fieldUniforms.aspect},
+      vertexShader:FIELD+`
+        attribute float strength; varying float opacity; varying float glow;
         uniform float visibility;
         void main(){
           vec4 mv=modelViewMatrix*vec4(position,1.0);
           gl_Position=projectionMatrix*mv;
+          glow=applyField(gl_Position);
           float d=clamp((7.0+mv.z)/2.8,0.0,1.0);
-          opacity=(.28+.32*d)*strength*visibility;
+          opacity=min(1.0,(.28+.32*d)*strength*visibility*(1.0+1.8*glow));
         }
       `,
       fragmentShader:`
-        uniform vec3 tint; varying float opacity;
+        uniform vec3 tint; uniform vec3 warm; varying float opacity; varying float glow;
         void main(){
-          gl_FragColor=vec4(tint,opacity);
+          gl_FragColor=vec4(mix(tint,warm,glow),opacity);
           #include <colorspace_fragment>
         }
       `,
@@ -109,17 +129,41 @@ export default function ParticleSculpture({clock}:{clock?:{current:number|null}}
     let rendered=false, introEnded=false, shownShape=0;
     const resize=()=>{
       const w=node.clientWidth,h=node.clientHeight;
-      if(w>0&&h>0){renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();renderer.render(scene,camera);}
+      if(w>0&&h>0){renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();fieldUniforms.aspect.value=w/h;renderer.render(scene,camera);}
     };
     const observer=new ResizeObserver(resize); observer.observe(node); resize();
     let pointerX=0,pointerY=0,smoothX=0,smoothY=0;
-    const move=(e:PointerEvent)=>{
-      if(e.pointerType==='touch')return;
+    // The field follows a mouse while it is over the sculpture, and a finger while it touches it.
+    // Dragging sideways spins the sculpture; it keeps turning a little after release, then settles.
+    let fieldTarget=0, field=0, spin=0, spinVelocity=0, dragging=false, dragX=0, dragTime=0;
+    const locate=(e:PointerEvent)=>{
       const rect=node.getBoundingClientRect();
-      pointerX=(e.clientX-rect.left)/rect.width-.5;pointerY=(e.clientY-rect.top)/rect.height-.5;
+      const x=(e.clientX-rect.left)/rect.width, y=(e.clientY-rect.top)/rect.height;
+      fieldUniforms.pointer.value.set(x*2-1,1-y*2);
+      return rect;
     };
-    const leave=()=>{pointerX=0;pointerY=0;};
+    const move=(e:PointerEvent)=>{
+      const rect=locate(e);
+      if(e.pointerType!=='touch'){pointerX=(e.clientX-rect.left)/rect.width-.5;pointerY=(e.clientY-rect.top)/rect.height-.5;fieldTarget=1;}
+      if(dragging){
+        const now=performance.now(), step=(e.clientX-dragX)/rect.width*3.2, dt=Math.max(.008,(now-dragTime)/1000);
+        spin+=step; spinVelocity=spinVelocity*.6+(step/dt)*.4; dragX=e.clientX; dragTime=now;
+      }
+    };
+    const down=(e:PointerEvent)=>{
+      if(e.button>0||(clock?.current ?? null)!==null)return;
+      locate(e); dragging=true; dragX=e.clientX; dragTime=performance.now(); spinVelocity=0; fieldTarget=1;
+      node.setPointerCapture(e.pointerId); node.classList.add('is-dragging');
+    };
+    const up=(e:PointerEvent)=>{
+      if(!dragging)return;
+      dragging=false; node.classList.remove('is-dragging');
+      if(performance.now()-dragTime>80)spinVelocity=0;
+      if(e.pointerType==='touch')fieldTarget=0;
+    };
+    const leave=(e:PointerEvent)=>{if(dragging)return;pointerX=0;pointerY=0;fieldTarget=0;void e;};
     node.addEventListener('pointermove',move);node.addEventListener('pointerleave',leave);
+    node.addEventListener('pointerdown',down);node.addEventListener('pointerup',up);node.addEventListener('pointercancel',up);
     const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
     const onReduced=()=>setPaused(reduced.matches);
     reduced.addEventListener('change',onReduced);
@@ -159,8 +203,12 @@ export default function ParticleSculpture({clock}:{clock?:{current:number|null}}
         lineGeo.attributes.strength.needsUpdate=true;
         lineMaterial.uniforms.visibility.value=visibility;
         smoothX+=(pointerX-smoothX)*.045;smoothY+=(pointerY-smoothY)*.045;
+        // No field while the opening plays, so the Virgo-to-ZOE sequence stays untouched.
+        field+=((introTime===null?fieldTarget:0)-field)*Math.min(1,delta*(fieldTarget>field?7:3));
+        fieldUniforms.field.value=field;
+        if(!dragging){spin+=spinVelocity*delta;spinVelocity*=Math.exp(-delta*2.2);}
         const wordBlend = index === 0 ? 1 - ease((phase-HOLD)/DISPERSE) : index === SHAPES.length-1 ? ease((phase-HOLD-DISPERSE)/REBUILD) : 0;
-        const rotationY = elapsed*.159+smoothX*.35;
+        const rotationY = elapsed*.159+smoothX*.35+spin;
         const frontY = Math.round((rotationY-.3)/(Math.PI*2))*Math.PI*2+.3;
         group.rotation.set((.65+.25*Math.sin(elapsed*.175)+smoothY*.28)*(1-wordBlend) - .16*wordBlend, rotationY+(frontY-rotationY)*wordBlend, (.06+.08*Math.sin(elapsed*.11))*(1-wordBlend));
         renderer.render(scene,camera);
@@ -177,6 +225,7 @@ export default function ParticleSculpture({clock}:{clock?:{current:number|null}}
       destroyed=true; cancelAnimationFrame(raf);observer.disconnect();
       reduced.removeEventListener('change',onReduced);
       node.removeEventListener('pointermove',move);node.removeEventListener('pointerleave',leave);
+      node.removeEventListener('pointerdown',down);node.removeEventListener('pointerup',up);node.removeEventListener('pointercancel',up);
       renderer.domElement.removeEventListener('webglcontextlost',onLost);
       pointGeo.dispose();pointMaterial.dispose();lineGeo.dispose();lineMaterial.dispose();renderer.dispose();
       renderer.domElement.remove();

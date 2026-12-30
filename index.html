@@ -6,9 +6,20 @@
     <meta name="theme-color" content="#E3E2DE" />
     <meta name="description" content="Zoe Gong — investor, builder and curious mind. Exploring technology, logic and the world beyond work." />
     <title>Zoe Gong</title>
+    <script>
+      // Moving between pages, the browser animates from the old page to the new one. Remember when that
+      // finishes, so a card opened by the link can wait for its origami to land before it unfolds.
+      // The app renders before 'pagereveal' fires, so it gets a promise now that settles then. Browsers without
+      // the event (or a slow one) let go after a moment rather than hold the card shut.
+      window.__pageRevealed = new Promise(function (resolve) {
+        if (!('onpagereveal' in window)) return resolve();
+        addEventListener('pagereveal', function (event) { resolve(event.viewTransition ? event.viewTransition.finished.catch(function () {}) : undefined); }, { once: true });
+        setTimeout(resolve, 1500);
+      });
+    </script>
   </head>
   <body>
     <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
+    <script type="module" src="/src/main.tsx" blocking="render"></script>
   </body>
 </html>

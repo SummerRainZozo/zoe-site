@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import type { Project } from './content';
 import OrigamiCanvas from './OrigamiCanvas';
 import { siteUrl } from './paths';
@@ -143,7 +144,8 @@ function ExpandedProject({ project, origin, onClosed }: { project: Project; orig
     closing.current = true;
     setOpen(false);
     const animation = node.animate([toStyle(node.getBoundingClientRect()), toStyle(origin.getBoundingClientRect())], { duration: prefersReduced() ? 0 : 640, delay: prefersReduced() ? 0 : 160, easing: EASING, fill: 'forwards' });
-    animation.onfinish = () => { origin.focus(); onClosed(); };
+    // The card it came from stays hidden until onClosed re-renders, and a hidden button can't take focus.
+    animation.onfinish = () => { flushSync(onClosed); origin.focus({ preventScroll: true }); };
   };
 
   useLayoutEffect(() => {
@@ -234,8 +236,11 @@ export default function OrigamiGallery({ items }: { items: Project[] }) {
     const origin = project && document.querySelector<HTMLElement>(`[data-origami="${project.origami}"]`);
     if (!project || !origin) return;
     history.replaceState(null, '', window.location.pathname);
-    const frame = requestAnimationFrame(() => setActive({ project, origin }));
-    return () => cancelAnimationFrame(frame);
+    // Arriving through a page transition, wait until the origami has landed in its card, then unfold it.
+    let cancelled = false;
+    const revealed = (window as unknown as { __pageRevealed?: Promise<void> }).__pageRevealed ?? Promise.resolve();
+    revealed.then(() => requestAnimationFrame(() => { if (!cancelled) setActive({ project, origin }); }));
+    return () => { cancelled = true; };
   }, [items]);
 
   return <>
@@ -245,7 +250,7 @@ export default function OrigamiGallery({ items }: { items: Project[] }) {
       onFocus={() => setHovered(project.name)} onBlur={() => setHovered(null)}
       onClick={e => setActive({ project, origin: e.currentTarget })}
       aria-haspopup="dialog">
-      <OrigamiCanvas className="origami-card-canvas" name={project.origami} hovered={hovered === project.name} />
+      <OrigamiCanvas className="origami-card-canvas" name={project.origami} hovered={hovered === project.name} assemble transitionName={`origami-${project.origami}`} />
       <span className="origami-card-text">
         {project.badge && <Badge text={project.badge} />}
         <span className="origami-card-title">{project.name}</span>
@@ -264,7 +269,7 @@ export function OrigamiLinks({ items, page, cue, featured = false }: { items: Pr
     <a href={siteUrl(`${page}?open=${item.origami}`)}
       onPointerEnter={() => setHovered(item.name)} onPointerLeave={() => setHovered(null)}
       onFocus={() => setHovered(item.name)} onBlur={() => setHovered(null)}>
-      <OrigamiCanvas className="origami-link-canvas" name={item.origami} hovered={hovered === item.name} />
+      <OrigamiCanvas className="origami-link-canvas" name={item.origami} hovered={hovered === item.name} assemble transitionName={`origami-${item.origami}`} />
       {item.badge && <Badge text={item.badge} />}
       <span className="origami-link-name">{item.name}</span>
       <span className="origami-link-type">{item.type}</span>
